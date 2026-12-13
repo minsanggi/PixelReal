@@ -60,22 +60,13 @@
             display: inline-block;
         }
         .btn:hover { opacity: 0.92; }
-        .btn-outline {
-            background: transparent;
-            border: 1px solid var(--border);
-            color: var(--text-main);
-        }
+        .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text-main); }
         .btn-outline:hover { background: var(--bg-input); }
-        .btn-danger {
-            background: rgba(239, 68, 68, 0.16);
-            border: 1px solid var(--accent);
-            color: #fca5a5;
-        }
+        .btn-danger { background: rgba(239, 68, 68, 0.16); border: 1px solid var(--accent); color: #fca5a5; }
         .btn-danger:hover { background: rgba(239, 68, 68, 0.3); }
 
         main { max-width: 1240px; margin: 36px auto; padding: 0 20px; }
 
-        /* 관리자 로그인 박스 */
         .admin-login-box {
             max-width: 420px;
             margin: 70px auto;
@@ -86,19 +77,19 @@
         }
         .admin-login-box h2 { font-size: 1.45rem; margin-bottom: 6px; text-align: center; }
         .admin-login-box p { color: var(--text-muted); font-size: 0.88rem; text-align: center; margin-bottom: 22px; }
-        .form-group { margin-bottom: 16px; }
+        .form-group { margin-bottom: 14px; }
         .form-group label { display: block; font-size: 0.85rem; margin-bottom: 6px; color: #d1d5db; font-weight: 600; }
-        input {
+        input, select {
             width: 100%;
             background: var(--bg-input);
             border: 1px solid var(--border);
             color: #fff;
-            padding: 11px 14px;
+            padding: 10px 12px;
             border-radius: 8px;
-            font-size: 0.95rem;
+            font-size: 0.92rem;
             outline: none;
         }
-        input:focus { border-color: var(--accent-purple); }
+        input:focus, select:focus { border-color: var(--accent-purple); }
         .err-msg { color: #f87171; font-size: 0.82rem; margin-top: 6px; }
         .hint-box {
             margin-top: 16px;
@@ -109,7 +100,6 @@
             color: var(--text-muted);
         }
 
-        /* 대시보드 */
         #dashboard-view { display: none; }
         .top-bar {
             display: flex;
@@ -141,7 +131,13 @@
             padding: 24px;
             margin-bottom: 24px;
         }
-        .panel h3 { font-size: 1.15rem; margin-bottom: 12px; }
+        .panel h3 { font-size: 1.15rem; margin-bottom: 14px; }
+        .add-game-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 12px;
+            margin-bottom: 14px;
+        }
         .table-wrap { overflow-x: auto; }
         table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
         th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); }
@@ -167,10 +163,9 @@
 </header>
 
 <main>
-    <!-- 관리자 인증 화면 -->
     <section id="admin-login-view" class="admin-login-box">
         <h2>관리자 로그인</h2>
-        <p>일반 유저의 회원가입·로그인·결제 기록을 조회합니다</p>
+        <p>일반 유저의 회원가입·로그인·결제 및 상품 카탈로그를 관리합니다</p>
         <form onsubmit="handleAdminLogin(event)">
             <div class="form-group">
                 <label>관리자 아이디</label>
@@ -188,16 +183,16 @@
         </div>
     </section>
 
-    <!-- 관리자 대시보드 화면 -->
     <section id="dashboard-view">
         <div class="top-bar">
             <div>
-                <h1 style="font-size:1.55rem;">관리자 모니터링 대시보드</h1>
-                <p style="color:var(--text-muted); font-size:0.88rem;">일반 유저 사이트(<code>index.html</code>)에서 발생한 가입·로그인·주문 데이터를 실시간 표시합니다.</p>
+                <h1 style="font-size:1.55rem;">관리자 모니터링 및 스토어 운영 대시보드</h1>
+                <p style="color:var(--text-muted); font-size:0.88rem;"><code>index.html</code> 스토어 상품 등록·할인 수정·삭제 및 실시간 주문 내역을 제어합니다.</p>
             </div>
-            <div style="display:flex; gap:8px;">
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn btn-outline" onclick="exportOrdersCSV()">📥 주문 내역 CSV 다운로드</button>
                 <button class="btn btn-outline" onclick="renderDashboard()">새로고침</button>
-                <button class="btn btn-danger" onclick="resetAllLogs()">전체 기록 초기화</button>
+                <button class="btn btn-danger" onclick="resetAllLogs()">운영 기록 초기화</button>
             </div>
         </div>
 
@@ -207,51 +202,73 @@
                 <div class="kpi-value" id="kpi-users">0명</div>
             </div>
             <div class="kpi-card">
-                <div class="kpi-label">총 로그인 시도 건수</div>
-                <div class="kpi-value" id="kpi-logs">0건</div>
+                <div class="kpi-label">등록된 게임 상품 수</div>
+                <div class="kpi-value" style="color:#60a5fa;" id="kpi-games">0종</div>
             </div>
             <div class="kpi-card">
                 <div class="kpi-label">로그인 성공 횟수</div>
                 <div class="kpi-value" style="color:#34d399;" id="kpi-success">0회</div>
             </div>
             <div class="kpi-card">
-                <div class="kpi-label">누적 결제 금액</div>
+                <div class="kpi-label">누적 결제 매출액</div>
                 <div class="kpi-value" style="color:#a78bfa;" id="kpi-sales">0원</div>
             </div>
         </div>
 
         <div class="panel">
-            <h3>🕒 일반 유저 로그인 기록</h3>
-            <div class="table-wrap">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>번호</th>
-                            <th>접속 일시</th>
-                            <th>시도 아이디</th>
-                            <th>닉네임</th>
-                            <th>로그인 방식</th>
-                            <th>상태</th>
-                        </tr>
-                    </thead>
-                    <tbody id="admin-logs-body"></tbody>
-                </table>
-            </div>
+            <h3>🎮 스토어 인디 게임 신규 등록</h3>
+            <form onsubmit="handleAddGame(event)">
+                <div class="add-game-grid">
+                    <div>
+                        <label style="font-size:0.8rem; color:var(--text-muted);">게임 제목 *</label>
+                        <input type="text" id="new-g-title" placeholder="예: 던전 메이커 EX" required>
+                    </div>
+                    <div>
+                        <label style="font-size:0.8rem; color:var(--text-muted);">장르 분류 *</label>
+                        <select id="new-g-genre">
+                            <option value="RPG">RPG</option>
+                            <option value="액션">액션</option>
+                            <option value="로그라이크">로그라이크</option>
+                            <option value="퍼즐">퍼즐</option>
+                            <option value="시뮬레이션">시뮬레이션</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="font-size:0.8rem; color:var(--text-muted);">정가 (원) *</label>
+                        <input type="number" id="new-g-orig" placeholder="20000" min="1000" step="500" required>
+                    </div>
+                    <div>
+                        <label style="font-size:0.8rem; color:var(--text-muted);">할인율 (%)</label>
+                        <input type="number" id="new-g-disc" value="10" min="0" max="90">
+                    </div>
+                    <div>
+                        <label style="font-size:0.8rem; color:var(--text-muted);">대표 이모지</label>
+                        <input type="text" id="new-g-icon" value="🕹️" maxlength="4">
+                    </div>
+                </div>
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                    <input type="text" id="new-g-desc" placeholder="게임 한 줄 소개를 입력하세요" style="flex:1; min-width:240px;" required>
+                    <button type="submit" class="btn">+ 스토어에 상품 등록</button>
+                </div>
+            </form>
         </div>
 
         <div class="panel">
-            <h3>👤 가입 회원 명단</h3>
+            <h3>📦 스토어 게임 상품 관리 (할인율 수정 / 삭제)</h3>
             <div class="table-wrap">
                 <table>
                     <thead>
                         <tr>
-                            <th>아이디</th>
-                            <th>닉네임</th>
-                            <th>선호 장르</th>
-                            <th>가입 일시</th>
+                            <th>아이콘</th>
+                            <th>게임 제목</th>
+                            <th>장르</th>
+                            <th>정가</th>
+                            <th>할인율</th>
+                            <th>판매가</th>
+                            <th>관리</th>
                         </tr>
                     </thead>
-                    <tbody id="admin-users-body"></tbody>
+                    <tbody id="admin-games-body"></tbody>
                 </table>
             </div>
         </div>
@@ -274,15 +291,60 @@
                 </table>
             </div>
         </div>
+
+        <div class="panel">
+            <h3>👤 가입 회원 명단 및 보유 포인트</h3>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>아이디</th>
+                            <th>닉네임</th>
+                            <th>선호 장르</th>
+                            <th>보유 포인트</th>
+                            <th>가입 일시</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-users-body"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h3>🕒 일반 유저 로그인 기록</h3>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>번호</th>
+                            <th>접속 일시</th>
+                            <th>시도 아이디</th>
+                            <th>닉네임</th>
+                            <th>로그인 방식</th>
+                            <th>상태</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-logs-body"></tbody>
+                </table>
+            </div>
+        </div>
     </section>
 </main>
 
 <script>
+    const STORAGE_GAMES_KEY = 'pixel_realm_games';
     const STORAGE_USERS_KEY = 'pixel_realm_users';
     const STORAGE_LOGS_KEY = 'pixel_realm_login_logs';
     const STORAGE_ORDERS_KEY = 'pixel_realm_orders';
     const ADMIN_AUTH_KEY = 'pixel_realm_admin_authed';
 
+    function getGames() {
+        try { return JSON.parse(localStorage.getItem(STORAGE_GAMES_KEY)) || []; }
+        catch (e) { return []; }
+    }
+    function saveGames(games) {
+        localStorage.setItem(STORAGE_GAMES_KEY, JSON.stringify(games));
+    }
     function getUsers() {
         try { return JSON.parse(localStorage.getItem(STORAGE_USERS_KEY)) || []; }
         catch (e) { return []; }
@@ -325,7 +387,79 @@
         renderDashboard();
     }
 
+    function handleAddGame(e) {
+        e.preventDefault();
+        const games = getGames();
+        const title = document.getElementById('new-g-title').value.trim();
+        const genre = document.getElementById('new-g-genre').value;
+        const origPrice = Number(document.getElementById('new-g-orig').value);
+        const discount = Number(document.getElementById('new-g-disc').value) || 0;
+        const icon = document.getElementById('new-g-icon').value.trim() || '🕹️';
+        const desc = document.getElementById('new-g-desc').value.trim();
+        const price = Math.floor(origPrice * (1 - discount / 100));
+
+        const colors = ['#312e81', '#4c1d95', '#065f46', '#78350f', '#1e3a8a', '#7f1d1d'];
+        const bg = colors[games.length % colors.length];
+
+        games.unshift({
+            id: Date.now(),
+            title,
+            genre,
+            genreLabel: `${genre} / 신작`,
+            origPrice,
+            price,
+            discount,
+            icon,
+            bg,
+            dev: 'Pixel Realm Partner',
+            release: '2026.12.14',
+            desc
+        });
+
+        saveGames(games);
+        e.target.reset();
+        alert(`✅ '${title}' 상품이 스토어 카탈로그에 등록되었습니다!`);
+        renderDashboard();
+    }
+
+    function editDiscount(gameId) {
+        const games = getGames();
+        const g = games.find(x => x.id === gameId);
+        if (!g) return;
+        const input = prompt(`'${g.title}'의 새 할인율(0~90)을 입력하세요:`, g.discount);
+        if (input === null) return;
+        const disc = Math.max(0, Math.min(90, Number(input) || 0));
+        g.discount = disc;
+        g.price = Math.floor(g.origPrice * (1 - disc / 100));
+        saveGames(games);
+        renderDashboard();
+    }
+
+    function deleteGame(gameId) {
+        if (!confirm('이 게임을 스토어 카탈로그에서 삭제할까요?')) return;
+        const next = getGames().filter(x => x.id !== gameId);
+        saveGames(next);
+        renderDashboard();
+    }
+
+    function exportOrdersCSV() {
+        const orders = getOrders();
+        if (orders.length === 0) {
+            alert('내보낼 결제 내역이 없습니다.');
+            return;
+        }
+        const header = ['결제일시', '구매자', '구매상품', '적용쿠폰', '사용포인트', '최종결제금액'];
+        const rows = orders.map(o => [o.time, o.buyer, `"${o.items}"`, o.coupon, o.pointUsed, o.finalPrice]);
+        const csvContent = '\uFEFF' + [header.join(','), ...rows.map(r => r.join(','))].join('\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = `pixel_realm_orders_${new Date().toISOString().slice(0,10)}.csv`;
+        link.click();
+    }
+
     function renderDashboard() {
+        const games = getGames();
         const users = getUsers();
         const logs = getLogs();
         const orders = getOrders();
@@ -334,15 +468,30 @@
         const totalSales = orders.reduce((sum, o) => sum + (o.finalPrice || 0), 0);
 
         document.getElementById('kpi-users').textContent = users.length + '명';
-        document.getElementById('kpi-logs').textContent = logs.length + '건';
+        document.getElementById('kpi-games').textContent = games.length + '종';
         document.getElementById('kpi-success').textContent = successCount + '회';
         document.getElementById('kpi-sales').textContent = totalSales.toLocaleString() + '원';
 
+        const gamesBody = document.getElementById('admin-games-body');
+        gamesBody.innerHTML = games.map(g => `
+            <tr>
+                <td style="font-size:1.3rem;">${g.icon}</td>
+                <td><strong>${g.title}</strong></td>
+                <td>${g.genre}</td>
+                <td>${Number(g.origPrice).toLocaleString()}원</td>
+                <td>${g.discount}%</td>
+                <td><strong>${Number(g.price).toLocaleString()}원</strong></td>
+                <td style="display:flex; gap:6px;">
+                    <button class="btn btn-outline" style="padding:4px 9px; font-size:0.78rem;" onclick="editDiscount(${g.id})">할인수정</button>
+                    <button class="btn btn-danger" style="padding:4px 9px; font-size:0.78rem;" onclick="deleteGame(${g.id})">삭제</button>
+                </td>
+            </tr>
+        `).join('');
+
         const logsBody = document.getElementById('admin-logs-body');
-        if (logs.length === 0) {
-            logsBody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-muted); padding:22px;">아직 일반 유저의 로그인 기록이 없습니다.</td></tr>`;
-        } else {
-            logsBody.innerHTML = logs.map((l, idx) => `
+        logsBody.innerHTML = logs.length === 0
+            ? `<tr><td colspan="6" style="text-align:center; color:var(--text-muted); padding:22px;">아직 일반 유저의 로그인 기록이 없습니다.</td></tr>`
+            : logs.map((l, idx) => `
                 <tr>
                     <td>${logs.length - idx}</td>
                     <td style="color:var(--text-muted);">${l.time}</td>
@@ -352,27 +501,24 @@
                     <td><span class="pill ${l.success ? 'pill-ok' : 'pill-fail'}">${l.success ? '성공' : '실패'}</span></td>
                 </tr>
             `).join('');
-        }
 
         const usersBody = document.getElementById('admin-users-body');
-        if (users.length === 0) {
-            usersBody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--text-muted); padding:22px;">가입된 회원이 없습니다.</td></tr>`;
-        } else {
-            usersBody.innerHTML = users.map(u => `
+        usersBody.innerHTML = users.length === 0
+            ? `<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:22px;">가입된 회원이 없습니다.</td></tr>`
+            : users.map(u => `
                 <tr>
                     <td><strong>${u.id}</strong></td>
                     <td>${u.nick}</td>
                     <td>${u.genres}</td>
+                    <td style="color:#34d399; font-weight:700;">${(u.points ?? 5000).toLocaleString()} P</td>
                     <td style="color:var(--text-muted);">${u.createdAt}</td>
                 </tr>
             `).join('');
-        }
 
         const ordersBody = document.getElementById('admin-orders-body');
-        if (orders.length === 0) {
-            ordersBody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-muted); padding:22px;">결제 완료 내역이 없습니다.</td></tr>`;
-        } else {
-            ordersBody.innerHTML = orders.map(o => `
+        ordersBody.innerHTML = orders.length === 0
+            ? `<tr><td colspan="6" style="text-align:center; color:var(--text-muted); padding:22px;">결제 완료 내역이 없습니다.</td></tr>`
+            : orders.map(o => `
                 <tr>
                     <td style="color:var(--text-muted);">${o.time}</td>
                     <td><strong>${o.buyer}</strong></td>
@@ -382,7 +528,6 @@
                     <td><strong>${Number(o.finalPrice || 0).toLocaleString()}원</strong></td>
                 </tr>
             `).join('');
-        }
     }
 
     function resetAllLogs() {
