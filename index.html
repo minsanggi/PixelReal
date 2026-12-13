@@ -787,4 +787,1036 @@
                     <label>선호 장르 선택 (맞춤형 게임 추천용 - 복수 선택 가능)</label>
                     <div class="genre-grid">
                         <div class="genre-item"><input type="checkbox" id="g-rpg" value="RPG" checked><label for="g-rpg">⚔️ RPG</label></div>
-                        <div class="genre-item"><input type="checkbox" id="
+                        <div class="genre-item"><input type="checkbox" id="g-action" value="액션"><label for="g-action">🔥 액션</label></div>
+                        <div class="genre-item"><input type="checkbox" id="g-rogue" value="로그라이크" checked><label for="g-rogue">🎲 로그라이크</label></div>
+                        <div class="genre-item"><input type="checkbox" id="g-puzzle" value="퍼즐"><label for="g-puzzle">🧩 퍼즐</label></div>
+                        <div class="genre-item"><input type="checkbox" id="g-sim" value="시뮬레이션"><label for="g-sim">🏗️ 시뮬레이션</label></div>
+                        <div class="genre-item"><input type="checkbox" id="g-story" value="어드벤처"><label for="g-story">📖 어드벤처</label></div>
+                    </div>
+                </div>
+
+                <div class="terms-box">
+                    <div class="terms-row" style="border-bottom:1px solid var(--border); padding-bottom:8px;">
+                        <input type="checkbox" id="agree-all" onchange="toggleAllTerms(this)">
+                        <label for="agree-all" style="font-weight:700; cursor:pointer;">전체 약관에 모두 동의합니다</label>
+                    </div>
+                    <div class="terms-row">
+                        <input type="checkbox" id="agree-1" class="term-chk" required>
+                        <label for="agree-1" style="cursor:pointer;">[필수] Pixel Realm 서비스 이용약관 동의</label>
+                    </div>
+                    <div class="terms-row">
+                        <input type="checkbox" id="agree-2" class="term-chk" required>
+                        <label for="agree-2" style="cursor:pointer;">[필수] 개인정보 수집 및 이용 동의</label>
+                    </div>
+                    <div class="terms-row">
+                        <input type="checkbox" id="agree-3" class="term-chk">
+                        <label for="agree-3" style="cursor:pointer;">[선택] 인디 게임 할인 및 신작 소식 알림 수신</label>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-full">회원가입 완료</button>
+            </form>
+        </div>
+    </section>
+</main>
+
+<!-- 게임 상세 정보 & 리뷰 모달 -->
+<div class="modal-backdrop" id="game-modal" onclick="if(event.target===this) closeGameModal()">
+    <div class="modal-card" id="game-modal-content"></div>
+</div>
+
+<div id="toast">알림 메시지</div>
+
+<footer>
+    <p>
+        © 2026 Pixel Realm (인디 게임 허브) | 기획 및 제작: 2335028 민상기
+        <a href="indexadmin.html">관리자 대시보드 →</a>
+    </p>
+</footer>
+
+<script>
+    const defaultGames = [
+        { id: 1, title: "섀도우 던전: 100층의 비밀", genre: "로그라이크", genreLabel: "로그라이크 / RPG", origPrice: 24000, price: 18000, discount: 25, icon: "🗡️", bg: "#312e81", dev: "Abyss Studio", release: "2026.02.14", desc: "심연의 던전을 탐험하고 전설의 도면을 수집하는 다크 판타지 로그라이크." },
+        { id: 2, title: "네온 드리프터 2099", genre: "액션", genreLabel: "사이버펑크 액션", origPrice: 32000, price: 25600, discount: 20, icon: "🏍️", bg: "#4c1d95", dev: "CyberPulse Games", release: "2026.05.01", desc: "네온 사인이 빛나는 미래 도시를 질주하는 하이템포 액션 게임." },
+        { id: 3, title: "별빛 농장 연대기", genre: "시뮬레이션", genreLabel: "힐링 시뮬레이션", origPrice: 16500, price: 16500, discount: 0, icon: "🌾", bg: "#065f46", dev: "Starlight Works", release: "2025.11.20", desc: "신비로운 섬에서 작물을 키우고 마을 주민들과 교류하는 농장 경영." },
+        { id: 4, title: "크로노 퍼즐: 시간의 톱니", genre: "퍼즐", genreLabel: "퍼즐 / 어드벤처", origPrice: 15000, price: 10500, discount: 30, icon: "⏳", bg: "#78350f", dev: "Gearbox Indie", release: "2026.01.10", desc: "과거와 현재의 시간을 조작하여 고대 시계탑의 수수께끼를 푸는 퍼즐." },
+        { id: 5, title: "아스트랄 렐름 전기", genre: "RPG", genreLabel: "스토리 RPG", origPrice: 28000, price: 22400, discount: 20, icon: "✨", bg: "#1e3a8a", dev: "Nova Chronicles", release: "2026.03.18", desc: "몰락한 왕국의 유산을 되찾기 위한 파티 기반 턴제 RPG." },
+        { id: 6, title: "블레이드 오브 에덴", genre: "액션", genreLabel: "핵앤슬래시 액션", origPrice: 22000, price: 15400, discount: 30, icon: "⚔️", bg: "#7f1d1d", dev: "Crimson Blade", release: "2025.12.05", desc: "화려한 콤보와 회피 액션으로 거대 수호자를 쓰러뜨리는 액션 게임." },
+        { id: 7, title: "심연의 항해자", genre: "로그라이크", genreLabel: "덱빌딩 로그라이크", origPrice: 19000, price: 19000, discount: 0, icon: "⚓", bg: "#134e4a", dev: "DeepSea Dev", release: "2026.04.12", desc: "매 항해마다 달라지는 카드 덱과 유물로 미지의 바다를 돌파하세요." },
+        { id: 8, title: "미로 공방: 거울의 방", genre: "퍼즐", genreLabel: "논리 퍼즐", origPrice: 14000, price: 11200, discount: 20, icon: "🪞", bg: "#4a044e", dev: "Prism Logic", release: "2025.09.30", desc: "빛의 반사와 거울 각도를 계산해 숨겨진 출구를 여는 두뇌 퍼즐." },
+        { id: 9, title: "픽셀 카페 타이쿤", genre: "시뮬레이션", genreLabel: "경영 시뮬레이션", origPrice: 17500, price: 14000, discount: 20, icon: "☕", bg: "#451a03", dev: "Roast & Pixel", release: "2026.06.08", desc: "원두 로스팅과 메뉴 개발, 매장 인테리어를 운영하는 카페 타이쿤." },
+        { id: 10, title: "크림슨 소울즈", genre: "RPG", genreLabel: "액션 RPG", origPrice: 35000, price: 28000, discount: 20, icon: "🩸", bg: "#581c87", dev: "DarkForge", release: "2026.07.22", desc: "치밀한 패턴 공략과 성장 빌드가 핵심인 다크 액션 RPG." },
+        { id: 11, title: "아이언 코어 디펜스", genre: "시뮬레이션", genreLabel: "전략 시뮬레이션", origPrice: 20000, price: 15000, discount: 25, icon: "🛡️", bg: "#1e293b", dev: "SteelBastion", release: "2026.02.28", desc: "기지 방어선과 자원 라인을 구축해 외계 군단의 공세를 막아내세요." },
+        { id: 12, title: "스타라이트 미스터리", genre: "퍼즐", genreLabel: "추리 / 퍼즐", origPrice: 16000, price: 12800, discount: 20, icon: "🔭", bg: "#172554", dev: "Observatory Lab", release: "2026.08.15", desc: "천문대 곳곳의 단서를 조합해 사라진 천문학자의 기록을 추적하세요." }
+    ];
+
+    const STORAGE_GAMES_KEY = 'pixel_realm_games';
+    const STORAGE_USERS_KEY = 'pixel_realm_users';
+    const STORAGE_LOGS_KEY = 'pixel_realm_login_logs';
+    const STORAGE_ORDERS_KEY = 'pixel_realm_orders';
+    const STORAGE_SESSION_KEY = 'pixel_realm_current_user_obj';
+    const STORAGE_CART_KEY = 'pixel_realm_cart';
+    const STORAGE_WISH_KEY = 'pixel_realm_wishlist';
+    const STORAGE_REVIEWS_KEY = 'pixel_realm_reviews';
+    const STORAGE_POSTS_KEY = 'pixel_realm_posts';
+    const STORAGE_HIGHSCORE_KEY = 'pixel_realm_arcade_high';
+
+    let currentGenre = '전체';
+    let currentPostCategory = '전체';
+    let couponRate = 0;
+    let couponCode = "";
+    let idChecked = false;
+    let nickChecked = false;
+
+    function getFormattedNow() {
+        const now = new Date();
+        const pad = n => String(n).padStart(2, '0');
+        return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+    }
+
+    function getGames() {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_GAMES_KEY) || 'null');
+        if (!saved || saved.length === 0) {
+            localStorage.setItem(STORAGE_GAMES_KEY, JSON.stringify(defaultGames));
+            return defaultGames;
+        }
+        return saved;
+    }
+
+    function getUsers() {
+        try { return JSON.parse(localStorage.getItem(STORAGE_USERS_KEY)) || []; }
+        catch (e) { return []; }
+    }
+    function saveUsers(users) { localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(users)); }
+
+    function getCurrentSession() {
+        try { return JSON.parse(localStorage.getItem(STORAGE_SESSION_KEY)); }
+        catch (e) { return null; }
+    }
+
+    function getUserAvailablePoints() {
+        const session = getCurrentSession();
+        if (!session) return 5000;
+        const users = getUsers();
+        const found = users.find(u => u.id === session.id);
+        return found && typeof found.points === 'number' ? found.points : (session.points ?? 5000);
+    }
+
+    function updateUserPoints(delta) {
+        const session = getCurrentSession();
+        if (!session) return;
+        const users = getUsers();
+        const idx = users.findIndex(u => u.id === session.id);
+        if (idx !== -1) {
+            users[idx].points = Math.max(0, (users[idx].points ?? 5000) + delta);
+            saveUsers(users);
+            session.points = users[idx].points;
+        } else {
+            session.points = Math.max(0, (session.points ?? 5000) + delta);
+        }
+        localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(session));
+    }
+
+    function getCart() {
+        const saved = localStorage.getItem(STORAGE_CART_KEY);
+        if (saved === null) {
+            const init = [{ id: 1, qty: 1 }, { id: 2, qty: 1 }];
+            localStorage.setItem(STORAGE_CART_KEY, JSON.stringify(init));
+            return init;
+        }
+        try { return JSON.parse(saved) || []; } catch (e) { return []; }
+    }
+    function saveCart(cartArr) {
+        localStorage.setItem(STORAGE_CART_KEY, JSON.stringify(cartArr));
+        updateBadge();
+    }
+
+    function getWishlist() {
+        try { return JSON.parse(localStorage.getItem(STORAGE_WISH_KEY)) || []; }
+        catch (e) { return []; }
+    }
+    function toggleWish(gameId, e) {
+        if (e) e.stopPropagation();
+        let list = getWishlist();
+        if (list.includes(gameId)) {
+            list = list.filter(id => id !== gameId);
+            showToast('위시리스트에서 제외되었습니다.');
+        } else {
+            list.push(gameId);
+            showToast('❤️ 위시리스트에 추가되었습니다!');
+        }
+        localStorage.setItem(STORAGE_WISH_KEY, JSON.stringify(list));
+        renderShop();
+    }
+
+    function getReviews() {
+        try { return JSON.parse(localStorage.getItem(STORAGE_REVIEWS_KEY)) || {}; }
+        catch (e) { return {}; }
+    }
+    function saveReviews(reviews) { localStorage.setItem(STORAGE_REVIEWS_KEY, JSON.stringify(reviews)); }
+
+    function getPosts() {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_POSTS_KEY) || 'null');
+        if (!saved) {
+            const initialPosts = [
+                { id: 101, category: "공략/팁", title: "섀도우 던전 50층 보스 패턴 완벽 파훼법", author: "던전마스터", time: "2026-12-12 18:20", likes: 12, content: "2페이즈 진입 시 암흑 구체 3개를 먼저 파괴해야 광역 즉사기를 피할 수 있습니다. 독 속성 단검 빌드를 추천합니다!", comments: [{ author: "로그라이크왕", text: "덕분에 50층 클리어했어요!" }] },
+                { id: 102, category: "게임추천", title: "힐링 게임 찾으시면 별빛 농장 연대기 강추합니다", author: "픽셀러버", time: "2026-12-13 14:05", likes: 8, content: "브금이 너무 좋고 마을 NPC 호감도 이벤트가 탄탄해서 시간 가는 줄 모르고 플레이했네요.", comments: [] }
+            ];
+            localStorage.setItem(STORAGE_POSTS_KEY, JSON.stringify(initialPosts));
+            return initialPosts;
+        }
+        return saved;
+    }
+    function savePosts(posts) { localStorage.setItem(STORAGE_POSTS_KEY, JSON.stringify(posts)); }
+
+    function addLoginLog(userId, nickname, method, success) {
+        const logs = JSON.parse(localStorage.getItem(STORAGE_LOGS_KEY) || '[]');
+        logs.unshift({ time: getFormattedNow(), userId, nickname: nickname || '-', method, success });
+        localStorage.setItem(STORAGE_LOGS_KEY, JSON.stringify(logs));
+    }
+
+    function addOrder(orderData) {
+        const orders = JSON.parse(localStorage.getItem(STORAGE_ORDERS_KEY) || '[]');
+        orders.unshift(orderData);
+        localStorage.setItem(STORAGE_ORDERS_KEY, JSON.stringify(orders));
+    }
+
+    function switchTab(tabName) {
+        document.querySelectorAll('.page-section').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+        document.getElementById('page-' + tabName).classList.add('active');
+        const navBtn = document.getElementById('nav-' + tabName);
+        if (navBtn) navBtn.classList.add('active');
+
+        if (tabName === 'shop') renderShop();
+        if (tabName === 'cart') renderCart();
+        if (tabName === 'community') renderPosts();
+        if (tabName === 'mypage') renderMyPage();
+        if (tabName === 'arcade') initArcadeIdle();
+    }
+
+    function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2800);
+    }
+
+    function setGenreFilter(genre, btnEl) {
+        currentGenre = genre;
+        document.querySelectorAll('#genre-filters .filter-btn').forEach(b => b.classList.remove('active'));
+        btnEl.classList.add('active');
+        renderShop();
+    }
+
+    function getGameRatingInfo(gameId) {
+        const reviews = getReviews()[gameId] || [];
+        if (reviews.length === 0) return { avg: "4.8", count: 0 };
+        const sum = reviews.reduce((s, r) => s + Number(r.rating), 0);
+        return { avg: (sum / reviews.length).toFixed(1), count: reviews.length };
+    }
+
+    function renderShop() {
+        const allGames = getGames();
+        const wishList = getWishlist();
+        const session = getCurrentSession();
+        const keyword = (document.getElementById('game-search')?.value || '').trim().toLowerCase();
+        const sortMode = document.getElementById('sort-select')?.value || 'default';
+
+        let filtered = allGames.filter(g => {
+            let genreOk = true;
+            if (currentGenre === '찜한 게임') {
+                genreOk = wishList.includes(g.id);
+            } else if (currentGenre === '내 취향 추천') {
+                const userGenres = session?.genres ? session.genres.split(', ') : [];
+                genreOk = userGenres.includes(g.genre);
+            } else if (currentGenre !== '전체') {
+                genreOk = g.genre === currentGenre;
+            }
+            const searchOk = !keyword || g.title.toLowerCase().includes(keyword) || g.genreLabel.toLowerCase().includes(keyword);
+            return genreOk && searchOk;
+        });
+
+        if (sortMode === 'price-asc') filtered.sort((a, b) => a.price - b.price);
+        else if (sortMode === 'price-desc') filtered.sort((a, b) => b.price - a.price);
+        else if (sortMode === 'discount') filtered.sort((a, b) => b.discount - a.discount);
+
+        document.getElementById('catalog-count').textContent = filtered.length;
+        const grid = document.getElementById('game-grid');
+
+        if (filtered.length === 0) {
+            grid.innerHTML = `<p style="color:var(--text-muted); grid-column:1/-1; padding:40px; text-align:center;">조건에 맞는 게임이 없습니다.</p>`;
+            return;
+        }
+
+        grid.innerHTML = filtered.map(g => {
+            const isWished = wishList.includes(g.id);
+            const rate = getGameRatingInfo(g.id);
+            return `
+            <div class="game-card">
+                <div class="game-thumb" style="background-color:${g.bg};" onclick="openGameModal(${g.id})">
+                    <button class="wish-btn ${isWished ? 'wished' : ''}" onclick="toggleWish(${g.id}, event)" title="찜하기">${isWished ? '♥' : '♡'}</button>
+                    ${g.icon}
+                    ${g.discount > 0 ? `<span class="discount-tag">-${g.discount}%</span>` : ''}
+                </div>
+                <div class="game-info">
+                    <div>
+                        <div class="game-meta-top">
+                            <span class="game-genre">${g.genreLabel}</span>
+                            <span class="game-rating">★ ${rate.avg} (${rate.count})</span>
+                        </div>
+                        <div class="game-title" onclick="openGameModal(${g.id})">${g.title}</div>
+                        <div class="game-desc">${g.desc}</div>
+                    </div>
+                    <div class="price-row">
+                        <div class="price-box">
+                            ${g.discount > 0 ? `<span class="orig-price">${g.origPrice.toLocaleString()}원</span>` : ''}
+                            <span class="final-price">${g.price.toLocaleString()}원</span>
+                        </div>
+                        <button class="btn" onclick="addToCart(${g.id})">장바구니 담기</button>
+                    </div>
+                </div>
+            </div>
+        `}).join('');
+    }
+
+    function openGameModal(gameId) {
+        const g = getGames().find(x => x.id === gameId);
+        if (!g) return;
+        const reviewsMap = getReviews();
+        const gameReviews = reviewsMap[gameId] || [];
+        const rate = getGameRatingInfo(gameId);
+
+        const content = document.getElementById('game-modal-content');
+        content.innerHTML = `
+            <button class="modal-close" onclick="closeGameModal()">✕</button>
+            <div style="display:flex; align-items:center; gap:16px; margin-bottom:16px;">
+                <div style="width:72px; height:72px; border-radius:14px; background:${g.bg}; display:flex; align-items:center; justify-content:center; font-size:2.4rem;">${g.icon}</div>
+                <div>
+                    <div style="font-size:0.8rem; color:#a78bfa; font-weight:700;">${g.genreLabel}</div>
+                    <h2 style="font-size:1.45rem;">${g.title}</h2>
+                    <div style="font-size:0.85rem; color:var(--warning);">★ ${rate.avg} / 5.0 (리뷰 ${gameReviews.length}개)</div>
+                </div>
+            </div>
+            <p style="color:#d1d5db; font-size:0.94rem;">${g.desc}</p>
+            <div class="spec-grid">
+                <div><span style="color:var(--text-muted);">개발사:</span> <strong>${g.dev || 'Pixel Indie Team'}</strong></div>
+                <div><span style="color:var(--text-muted);">출시일:</span> <strong>${g.release || '2026.06.01'}</strong></div>
+                <div><span style="color:var(--text-muted);">지원 플랫폼:</span> <strong>Windows / macOS (디지털 키)</strong></div>
+                <div><span style="color:var(--text-muted);">지원 언어:</span> <strong>한국어 공식 지원</strong></div>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:14px; background:var(--bg-input); border-radius:10px; margin-bottom:20px;">
+                <div>
+                    ${g.discount > 0 ? `<span style="text-decoration:line-through; color:var(--text-muted); font-size:0.85rem; margin-right:8px;">${g.origPrice.toLocaleString()}원</span>` : ''}
+                    <strong style="font-size:1.3rem;">${g.price.toLocaleString()}원</strong>
+                </div>
+                <button class="btn" onclick="addToCart(${g.id}); closeGameModal();">장바구니에 담기</button>
+            </div>
+
+            <h4 style="margin-bottom:10px;">📝 유저 한줄평 & 별점 남기기</h4>
+            <form onsubmit="submitReview(event, ${g.id})" style="display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap;">
+                <select class="select-box" id="rev-rating">
+                    <option value="5">★★★★★ (5점)</option>
+                    <option value="4">★★★★☆ (4점)</option>
+                    <option value="3">★★★☆☆ (3점)</option>
+                    <option value="2">★★☆☆☆ (2점)</option>
+                    <option value="1">★☆☆☆☆ (1점)</option>
+                </select>
+                <input type="text" id="rev-text" placeholder="게임 플레이 소감을 남겨주세요" style="flex:1; min-width:200px;" required>
+                <button type="submit" class="btn">등록</button>
+            </form>
+            <div>
+                ${gameReviews.length === 0
+                    ? `<p style="color:var(--text-muted); font-size:0.85rem;">아직 등록된 리뷰가 없습니다. 첫 번째 리뷰를 남겨보세요!</p>`
+                    : gameReviews.map(r => `
+                        <div class="review-item">
+                            <div style="display:flex; justify-content:space-between; font-size:0.82rem; margin-bottom:4px;">
+                                <span><strong>${r.author}</strong> · <span style="color:var(--warning);">${'★'.repeat(r.rating)}</span></span>
+                                <span style="color:var(--text-muted);">${r.time}</span>
+                            </div>
+                            <p style="font-size:0.9rem;">${r.text}</p>
+                        </div>
+                    `).join('')}
+            </div>
+        `;
+        document.getElementById('game-modal').classList.add('open');
+    }
+
+    function closeGameModal() {
+        document.getElementById('game-modal').classList.remove('open');
+    }
+
+    function submitReview(e, gameId) {
+        e.preventDefault();
+        const session = getCurrentSession();
+        const author = session ? `${session.nick}` : '익명 게이머';
+        const rating = Number(document.getElementById('rev-rating').value);
+        const text = document.getElementById('rev-text').value.trim();
+
+        const reviewsMap = getReviews();
+        if (!reviewsMap[gameId]) reviewsMap[gameId] = [];
+        reviewsMap[gameId].unshift({ author, rating, text, time: getFormattedNow() });
+        saveReviews(reviewsMap);
+        showToast('리뷰가 등록되었습니다!');
+        renderShop();
+        openGameModal(gameId);
+    }
+
+    /* 캔버스 미니 아케이드 */
+    let arcadeTimer = null;
+    let arcadeRunning = false;
+    let arcadePlayerX = 300;
+    let arcadeScore = 0;
+    let arcadeEntities = [];
+    let keysDown = {};
+
+    window.addEventListener('keydown', e => { keysDown[e.key] = true; });
+    window.addEventListener('keyup', e => { keysDown[e.key] = false; });
+
+    function getArcadeHigh() {
+        return Number(localStorage.getItem(STORAGE_HIGHSCORE_KEY) || 0);
+    }
+
+    function initArcadeIdle() {
+        const canvas = document.getElementById('arcade-canvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        document.getElementById('arcade-high').textContent = getArcadeHigh().toLocaleString();
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#a78bfa';
+        ctx.font = 'bold 20px Pretendard, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('🎮 [게임 시작 / 재시작] 버튼을 눌러 플레이하세요!', canvas.width / 2, canvas.height / 2);
+    }
+
+    function startArcadeGame() {
+        const canvas = document.getElementById('arcade-canvas');
+        const ctx = canvas.getContext('2d');
+        if (arcadeTimer) clearInterval(arcadeTimer);
+
+        arcadePlayerX = canvas.width / 2 - 20;
+        arcadeScore = 0;
+        arcadeEntities = [];
+        arcadeRunning = true;
+        document.getElementById('arcade-score').textContent = '0';
+
+        canvas.onmousemove = (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            arcadePlayerX = (e.clientX - rect.left) * scaleX - 20;
+        };
+        canvas.ontouchmove = (e) => {
+            if (!e.touches[0]) return;
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            arcadePlayerX = (e.touches[0].clientX - rect.left) * scaleX - 20;
+        };
+
+        let tick = 0;
+        arcadeTimer = setInterval(() => {
+            if (!arcadeRunning) return;
+            tick++;
+            if (keysDown['ArrowLeft'] || keysDown['a'] || keysDown['A']) arcadePlayerX -= 7;
+            if (keysDown['ArrowRight'] || keysDown['d'] || keysDown['D']) arcadePlayerX += 7;
+            arcadePlayerX = Math.max(0, Math.min(canvas.width - 40, arcadePlayerX));
+
+            if (tick % 26 === 0) {
+                const isCoin = Math.random() < 0.62;
+                arcadeEntities.push({
+                    x: Math.random() * (canvas.width - 28),
+                    y: -28,
+                    speed: 3.2 + Math.min(4.5, tick * 0.004),
+                    type: isCoin ? 'coin' : 'bomb'
+                });
+            }
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // 플레이어
+            ctx.fillStyle = '#7c3aed';
+            ctx.beginPath();
+            ctx.roundRect(arcadePlayerX, canvas.height - 44, 40, 28, 8);
+            ctx.fill();
+            ctx.fillStyle = '#fff';
+            ctx.font = '18px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('👾', arcadePlayerX + 20, canvas.height - 24);
+
+            for (let i = arcadeEntities.length - 1; i >= 0; i--) {
+                const ent = arcadeEntities[i];
+                ent.y += ent.speed;
+                ctx.font = '22px sans-serif';
+                ctx.fillText(ent.type === 'coin' ? '🪙' : '💣', ent.x + 14, ent.y + 20);
+
+                const hit = ent.x < arcadePlayerX + 36 && ent.x + 24 > arcadePlayerX + 4 && ent.y + 24 > canvas.height - 44 && ent.y < canvas.height - 16;
+                if (hit) {
+                    if (ent.type === 'coin') {
+                        arcadeScore += 100;
+                        document.getElementById('arcade-score').textContent = arcadeScore.toLocaleString();
+                        arcadeEntities.splice(i, 1);
+                        continue;
+                    } else {
+                        arcadeRunning = false;
+                        clearInterval(arcadeTimer);
+                        const prevHigh = getArcadeHigh();
+                        if (arcadeScore > prevHigh) {
+                            localStorage.setItem(STORAGE_HIGHSCORE_KEY, String(arcadeScore));
+                            document.getElementById('arcade-high').textContent = arcadeScore.toLocaleString();
+                        }
+                        ctx.fillStyle = 'rgba(0,0,0,0.7)';
+                        ctx.fillRect(0, 0, canvas.width, canvas.height);
+                        ctx.fillStyle = '#f87171';
+                        ctx.font = 'bold 24px Pretendard, sans-serif';
+                        ctx.fillText(`GAME OVER · 최종 점수 ${arcadeScore.toLocaleString()}점`, canvas.width / 2, canvas.height / 2 - 8);
+                        ctx.fillStyle = '#e5e7eb';
+                        ctx.font = '15px Pretendard, sans-serif';
+                        ctx.fillText('다시 하려면 상단의 [게임 시작 / 재시작]을 누르세요.', canvas.width / 2, canvas.height / 2 + 24);
+                        return;
+                    }
+                }
+                if (ent.y > canvas.height + 30) arcadeEntities.splice(i, 1);
+            }
+        }, 16);
+    }
+
+    function addToCart(gameId) {
+        const cart = getCart();
+        const found = cart.find(item => item.id === gameId);
+        if (found) found.qty += 1;
+        else cart.push({ id: gameId, qty: 1 });
+        saveCart(cart);
+        showToast('장바구니에 게임이 담겼습니다!');
+    }
+
+    function updateBadge() {
+        const cart = getCart();
+        const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+        document.getElementById('cart-badge').textContent = totalQty;
+    }
+
+    function renderCart() {
+        const cart = getCart();
+        const allGames = getGames();
+        const container = document.getElementById('cart-items-container');
+        document.getElementById('user-point-display').textContent = getUserAvailablePoints().toLocaleString() + ' P';
+
+        if (cart.length === 0) {
+            container.innerHTML = `<p style="color:var(--text-muted); padding:30px 0; text-align:center;">장바구니가 비어 있습니다. 게임 샵에서 게임을 담아보세요!</p>`;
+            calculateTotal();
+            return;
+        }
+
+        container.innerHTML = cart.map(item => {
+            const g = allGames.find(x => x.id === item.id);
+            if (!g) return '';
+            return `
+                <div class="cart-item">
+                    <div class="item-left">
+                        <div class="item-icon" style="background:${g.bg};">${g.icon}</div>
+                        <div>
+                            <div style="font-weight:700;">${g.title}</div>
+                            <div style="font-size:0.8rem; color:var(--text-muted);">${g.genreLabel} | 단가 ${g.price.toLocaleString()}원</div>
+                        </div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:14px;">
+                        <div class="qty-control">
+                            <button class="qty-btn" onclick="changeQty(${g.id}, -1)">-</button>
+                            <span style="font-weight:600; min-width:20px; text-align:center;">${item.qty}</span>
+                            <button class="qty-btn" onclick="changeQty(${g.id}, 1)">+</button>
+                        </div>
+                        <div style="font-weight:700; min-width:85px; text-align:right;">
+                            ${(g.price * item.qty).toLocaleString()}원
+                        </div>
+                        <button class="remove-btn" onclick="removeItem(${g.id})">삭제</button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+        calculateTotal();
+    }
+
+    function changeQty(id, delta) {
+        let cart = getCart();
+        const item = cart.find(x => x.id === id);
+        if (!item) return;
+        item.qty += delta;
+        if (item.qty <= 0) cart = cart.filter(x => x.id !== id);
+        saveCart(cart);
+        renderCart();
+    }
+
+    function removeItem(id) {
+        const cart = getCart().filter(x => x.id !== id);
+        saveCart(cart);
+        renderCart();
+    }
+
+    function resetCart() {
+        saveCart([{ id: 1, qty: 1 }, { id: 2, qty: 1 }]);
+        couponRate = 0;
+        couponCode = "";
+        document.getElementById('coupon-input').value = "";
+        document.getElementById('point-input').value = "0";
+        document.getElementById('applied-coupon-name').textContent = "미적용";
+        renderCart();
+        showToast('기본 장바구니 상태로 초기화되었습니다.');
+    }
+
+    function applyCoupon() {
+        const code = document.getElementById('coupon-input').value.trim().toUpperCase();
+        const msg = document.getElementById('coupon-msg');
+        if (code === 'PIXEL10') {
+            couponRate = 0.10;
+            couponCode = 'PIXEL10 (10%)';
+            msg.textContent = '✅ PIXEL10 쿠폰이 적용되었습니다! (10% 할인)';
+            msg.className = 'helper-text success';
+        } else if (code === 'INDIE20') {
+            couponRate = 0.20;
+            couponCode = 'INDIE20 (20%)';
+            msg.textContent = '✅ INDIE20 쿠폰이 적용되었습니다! (20% 할인)';
+            msg.className = 'helper-text success';
+        } else {
+            couponRate = 0;
+            couponCode = '미적용';
+            msg.textContent = '❌ 유효하지 않은 쿠폰입니다. PIXEL10 또는 INDIE20을 입력하세요.';
+            msg.className = 'helper-text error';
+        }
+        document.getElementById('applied-coupon-name').textContent = couponCode;
+        calculateTotal();
+    }
+
+    function useAllPoints() {
+        document.getElementById('point-input').value = getUserAvailablePoints();
+        calculateTotal();
+    }
+
+    function getCalculatedAmounts() {
+        const cart = getCart();
+        const allGames = getGames();
+        const availPoints = getUserAvailablePoints();
+        let origSum = 0;
+        let saleSum = 0;
+
+        cart.forEach(item => {
+            const g = allGames.find(x => x.id === item.id);
+            if (!g) return;
+            origSum += g.origPrice * item.qty;
+            saleSum += g.price * item.qty;
+        });
+
+        const baseDisc = origSum - saleSum;
+        const couponDisc = Math.floor(saleSum * couponRate);
+
+        let pointInput = parseInt(document.getElementById('point-input').value.replace(/[^0-9]/g, '')) || 0;
+        if (pointInput > availPoints) {
+            pointInput = availPoints;
+            document.getElementById('point-input').value = availPoints;
+        }
+        const maxUsablePoint = Math.max(0, saleSum - couponDisc);
+        const appliedPoint = Math.min(pointInput, maxUsablePoint);
+
+        const finalPrice = Math.max(0, saleSum - couponDisc - appliedPoint);
+        const vat = Math.floor(finalPrice / 11);
+        const earnPoint = Math.floor(finalPrice * 0.03);
+
+        return { origSum, baseDisc, couponDisc, appliedPoint, finalPrice, vat, earnPoint };
+    }
+
+    function calculateTotal() {
+        const calc = getCalculatedAmounts();
+        document.getElementById('calc-orig').textContent = calc.origSum.toLocaleString() + '원';
+        document.getElementById('calc-base-disc').textContent = '-' + calc.baseDisc.toLocaleString() + '원';
+        document.getElementById('calc-coupon-disc').textContent = '-' + calc.couponDisc.toLocaleString() + '원';
+        document.getElementById('calc-point-disc').textContent = '-' + calc.appliedPoint.toLocaleString() + '원';
+        document.getElementById('calc-vat').textContent = calc.vat.toLocaleString() + '원';
+        document.getElementById('calc-final').textContent = calc.finalPrice.toLocaleString() + '원';
+        document.getElementById('calc-earn-point').textContent = calc.earnPoint.toLocaleString() + ' P';
+    }
+
+    function generateSerialKey() {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        const block = () => Array.from({length: 4}, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+        return `PXL-${block()}-${block()}-${block()}`;
+    }
+
+    function checkout() {
+        const cart = getCart();
+        if (cart.length === 0) {
+            showToast('장바구니에 결제할 상품이 없습니다.');
+            return;
+        }
+        const calc = getCalculatedAmounts();
+        const session = getCurrentSession();
+        const buyerLabel = session ? `${session.nick} (${session.id})` : '비회원_게스트';
+        const allGames = getGames();
+        const orderId = 'ORD-' + Date.now().toString().slice(-6);
+
+        const purchasedItems = [];
+        const titles = cart.map(item => {
+            const g = allGames.find(x => x.id === item.id);
+            for (let i = 0; i < item.qty; i++) {
+                purchasedItems.push({
+                    title: g.title,
+                    icon: g.icon,
+                    bg: g.bg,
+                    serial: generateSerialKey(),
+                    purchasedAt: getFormattedNow()
+                });
+            }
+            return `${g.title} x${item.qty}`;
+        }).join(', ');
+
+        if (session) {
+            updateUserPoints(-calc.appliedPoint + calc.earnPoint);
+        }
+
+        addOrder({
+            orderId,
+            time: getFormattedNow(),
+            buyerId: session ? session.id : 'guest',
+            buyer: buyerLabel,
+            items: titles,
+            purchasedDetails: purchasedItems,
+            coupon: couponCode || '미적용',
+            pointUsed: calc.appliedPoint,
+            finalPrice: calc.finalPrice
+        });
+
+        saveCart([]);
+        document.getElementById('point-input').value = '0';
+        renderCart();
+
+        alert(`[Pixel Realm 결제 및 키 발급 완료]\n주문번호: ${orderId}\n주문 상품: ${titles}\n최종 결제 금액: ${calc.finalPrice.toLocaleString()}원\n${session ? '마이페이지 > 내 라이브러리에서 발급된 게임 키를 확인하세요!' : '관리자 대시보드 주문 내역에 기록되었습니다.'}`);
+        if (session) switchTab('mypage');
+    }
+
+    /* 커뮤니티 */
+    function setPostFilter(cat, btn) {
+        currentPostCategory = cat;
+        document.querySelectorAll('#page-community .filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderPosts();
+    }
+
+    function handlePostSubmit(e) {
+        e.preventDefault();
+        const session = getCurrentSession();
+        const author = session ? session.nick : '게스트_유저';
+        const category = document.getElementById('post-category').value;
+        const title = document.getElementById('post-title').value.trim();
+        const content = document.getElementById('post-content').value.trim();
+
+        const posts = getPosts();
+        posts.unshift({
+            id: Date.now(),
+            category,
+            title,
+            author,
+            time: getFormattedNow(),
+            likes: 0,
+            content,
+            comments: []
+        });
+        savePosts(posts);
+        e.target.reset();
+        renderPosts();
+        showToast('게시글이 등록되었습니다!');
+    }
+
+    function likePost(postId) {
+        const posts = getPosts();
+        const p = posts.find(x => x.id === postId);
+        if (!p) return;
+        p.likes = (p.likes || 0) + 1;
+        savePosts(posts);
+        renderPosts();
+    }
+
+    function addComment(e, postId) {
+        e.preventDefault();
+        const input = document.getElementById(`cmt-input-${postId}`);
+        const text = input.value.trim();
+        if (!text) return;
+        const session = getCurrentSession();
+        const author = session ? session.nick : '게스트';
+        const posts = getPosts();
+        const p = posts.find(x => x.id === postId);
+        if (!p) return;
+        if (!p.comments) p.comments = [];
+        p.comments.push({ author, text });
+        savePosts(posts);
+        input.value = '';
+        renderPosts();
+    }
+
+    function renderPosts() {
+        const posts = getPosts().filter(p => currentPostCategory === '전체' || p.category === currentPostCategory);
+        document.getElementById('post-count').textContent = posts.length;
+        const container = document.getElementById('community-posts-container');
+
+        if (posts.length === 0) {
+            container.innerHTML = `<p style="color:var(--text-muted); text-align:center; padding:30px;">해당 카테고리에 게시글이 없습니다.</p>`;
+            return;
+        }
+
+        container.innerHTML = posts.map(p => `
+            <div class="post-card">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+                    <div><span class="post-tag">${p.category}</span><strong style="font-size:1.05rem;">${p.title}</strong></div>
+                    <span style="font-size:0.8rem; color:var(--text-muted);">${p.author} · ${p.time}</span>
+                </div>
+                <p style="font-size:0.9rem; color:#d1d5db; white-space:pre-line; margin-bottom:10px;">${p.content}</p>
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <button class="btn btn-outline" style="padding:4px 10px; font-size:0.8rem;" onclick="likePost(${p.id})">♥ 좋아요 (${p.likes || 0})</button>
+                    <span style="font-size:0.8rem; color:var(--text-muted);">💬 댓글 ${(p.comments || []).length}개</span>
+                </div>
+                <div class="comment-list">
+                    ${(p.comments || []).map(c => `<div class="comment-item"><strong>${c.author}:</strong> ${c.text}</div>`).join('')}
+                    <form onsubmit="addComment(event, ${p.id})" style="display:flex; gap:6px; margin-top:8px;">
+                        <input type="text" id="cmt-input-${p.id}" placeholder="댓글을 입력하세요..." style="padding:7px 10px; font-size:0.84rem;" required>
+                        <button type="submit" class="btn" style="padding:7px 12px; font-size:0.82rem; white-space:nowrap;">등록</button>
+                    </form>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    /* 마이페이지 */
+    function renderMyPage() {
+        const session = getCurrentSession();
+        if (!session) {
+            switchTab('login');
+            return;
+        }
+        const points = getUserAvailablePoints();
+        const orders = JSON.parse(localStorage.getItem(STORAGE_ORDERS_KEY) || '[]').filter(o => o.buyerId === session.id);
+
+        document.getElementById('mypage-profile-cards').innerHTML = `
+            <div class="panel-box">
+                <div style="font-size:0.82rem; color:var(--text-muted);">회원 정보</div>
+                <h3 style="margin:6px 0;">👾 ${session.nick} (${session.id})</h3>
+                <p style="font-size:0.85rem; color:#c4b5fd;">선호 장르: ${session.genres || '전체 장르'}</p>
+            </div>
+            <div class="panel-box">
+                <div style="font-size:0.82rem; color:var(--text-muted);">보유 리워드 포인트</div>
+                <h3 style="margin:6px 0; color:var(--accent-secondary); font-size:1.6rem;">${points.toLocaleString()} P</h3>
+                <p style="font-size:0.82rem; color:var(--text-muted);">결제 시 1P = 1원으로 즉시 사용 가능</p>
+            </div>
+            <div class="panel-box">
+                <div style="font-size:0.82rem; color:var(--text-muted);">누적 구매 건수</div>
+                <h3 style="margin:6px 0; font-size:1.6rem;">${orders.length}건</h3>
+                <p style="font-size:0.82rem; color:var(--text-muted);">디지털 게임 키 영구 소장</p>
+            </div>
+        `;
+
+        const libContainer = document.getElementById('mypage-library-list');
+        const allKeys = orders.flatMap(o => o.purchasedDetails || []);
+        if (allKeys.length === 0) {
+            libContainer.innerHTML = `<p style="color:var(--text-muted); padding:24px 0; text-align:center;">아직 구매한 게임이 없습니다. 게임 샵에서 첫 인디 게임을 만나보세요!</p>`;
+        } else {
+            libContainer.innerHTML = allKeys.map(k => `
+                <div class="cart-item">
+                    <div class="item-left">
+                        <div class="item-icon" style="background:${k.bg};">${k.icon}</div>
+                        <div>
+                            <div style="font-weight:700;">${k.title}</div>
+                            <div style="font-size:0.8rem; color:var(--text-muted);">발급 일시: ${k.purchasedAt}</div>
+                            <div class="serial-box">${k.serial}</div>
+                        </div>
+                    </div>
+                    <button class="btn btn-outline" onclick="navigator.clipboard?.writeText('${k.serial}'); showToast('게임 활성화 키가 복사되었습니다!');">키 복사</button>
+                </div>
+            `).join('');
+        }
+
+        const ordersContainer = document.getElementById('mypage-orders-list');
+        if (orders.length === 0) {
+            ordersContainer.innerHTML = `<p style="color:var(--text-muted); padding:16px 0; text-align:center;">주문 내역이 없습니다.</p>`;
+        } else {
+            ordersContainer.innerHTML = orders.map(o => `
+                <div class="cart-item">
+                    <div>
+                        <div style="font-weight:700;">주문번호 ${o.orderId || '-'} · ${o.items}</div>
+                        <div style="font-size:0.8rem; color:var(--text-muted);">${o.time} | 쿠폰: ${o.coupon} | 포인트 사용: ${Number(o.pointUsed || 0).toLocaleString()} P</div>
+                    </div>
+                    <div style="font-weight:800; color:#a78bfa;">${Number(o.finalPrice || 0).toLocaleString()}원</div>
+                </div>
+            `).join('');
+        }
+    }
+
+    /* 인증 및 세션 관리 */
+    function resetIdCheck() {
+        idChecked = false;
+        const msg = document.getElementById('id-msg');
+        msg.textContent = '사용할 아이디 입력 후 중복확인을 눌러주세요.';
+        msg.className = 'helper-text';
+    }
+
+    function resetNickCheck() {
+        nickChecked = false;
+        const msg = document.getElementById('nick-msg');
+        msg.textContent = '';
+        msg.className = 'helper-text';
+    }
+
+    function checkDuplicate(type) {
+        const users = getUsers();
+        if (type === 'id') {
+            const val = document.getElementById('reg-id').value.trim();
+            const msg = document.getElementById('id-msg');
+            if (val.length < 4) {
+                msg.textContent = '❌ 아이디는 4자 이상 입력해주세요.';
+                msg.className = 'helper-text error';
+                idChecked = false;
+                return;
+            }
+            const exists = users.some(u => u.id === val) || val === 'admin';
+            if (exists) {
+                msg.textContent = '❌ 이미 가입되었거나 사용 중인 아이디입니다.';
+                msg.className = 'helper-text error';
+                idChecked = false;
+            } else {
+                msg.textContent = `✅ '${val}'은(는) 사용 가능한 아이디입니다.`;
+                msg.className = 'helper-text success';
+                idChecked = true;
+            }
+        } else {
+            const val = document.getElementById('reg-nick').value.trim();
+            const msg = document.getElementById('nick-msg');
+            if (val.length < 2) {
+                msg.textContent = '❌ 닉네임은 2자 이상 입력해주세요.';
+                msg.className = 'helper-text error';
+                nickChecked = false;
+                return;
+            }
+            const exists = users.some(u => u.nick === val);
+            if (exists) {
+                msg.textContent = '❌ 이미 사용 중인 닉네임입니다.';
+                msg.className = 'helper-text error';
+                nickChecked = false;
+            } else {
+                msg.textContent = `✅ '${val}' 닉네임을 사용할 수 있습니다.`;
+                msg.className = 'helper-text success';
+                nickChecked = true;
+            }
+        }
+    }
+
+    function validatePassword() {
+        const pw = document.getElementById('reg-pw').value;
+        const pwc = document.getElementById('reg-pw-confirm').value;
+        const msg = document.getElementById('pw-msg');
+        if (!pwc) { msg.textContent = ''; return; }
+        if (pw === pwc) {
+            msg.textContent = '✅ 비밀번호가 일치합니다.';
+            msg.className = 'helper-text success';
+        } else {
+            msg.textContent = '❌ 비밀번호가 일치하지 않습니다.';
+            msg.className = 'helper-text error';
+        }
+    }
+
+    function toggleAllTerms(source) {
+        document.querySelectorAll('.term-chk').forEach(chk => chk.checked = source.checked);
+    }
+
+    function handleSignup(e) {
+        e.preventDefault();
+        if (!idChecked) { showToast('아이디 중복확인을 진행해주세요.'); return; }
+        if (!nickChecked) { showToast('닉네임 중복확인을 진행해주세요.'); return; }
+        const id = document.getElementById('reg-id').value.trim();
+        const pw = document.getElementById('reg-pw').value;
+        const pwc = document.getElementById('reg-pw-confirm').value;
+        if (pw.length < 4) { showToast('비밀번호는 4자 이상 입력해주세요.'); return; }
+        if (pw !== pwc) { showToast('비밀번호 확인이 일치하지 않습니다.'); return; }
+
+        const nick = document.getElementById('reg-nick').value.trim();
+        const genres = Array.from(document.querySelectorAll('.genre-item input:checked')).map(el => el.value);
+
+        const users = getUsers();
+        users.push({
+            id,
+            pw,
+            nick,
+            genres: genres.length ? genres.join(', ') : '미선택',
+            points: 5000,
+            createdAt: getFormattedNow()
+        });
+        saveUsers(users);
+
+        alert(`🎉 회원가입이 완료되었습니다, ${nick}님!\n가입 축하금 5,000 P가 지급되었습니다. 로그인해 보세요.`);
+        e.target.reset();
+        resetIdCheck();
+        resetNickCheck();
+        document.getElementById('pw-msg').textContent = '';
+        document.getElementById('login-id').value = id;
+        switchTab('login');
+    }
+
+    function handleLogin(e) {
+        e.preventDefault();
+        const id = document.getElementById('login-id').value.trim();
+        const pw = document.getElementById('login-pw').value;
+        const errMsg = document.getElementById('login-error-msg');
+        const users = getUsers();
+
+        const matchedUser = users.find(u => u.id === id);
+        if (!matchedUser) {
+            errMsg.textContent = '❌ 등록되지 않은 아이디입니다. 먼저 회원가입을 진행해주세요.';
+            addLoginLog(id, '-', '일반 로그인', false);
+            return;
+        }
+        if (matchedUser.pw !== pw) {
+            errMsg.textContent = '❌ 비밀번호가 일치하지 않습니다.';
+            addLoginLog(id, matchedUser.nick, '일반 로그인', false);
+            return;
+        }
+
+        errMsg.textContent = '';
+        addLoginLog(matchedUser.id, matchedUser.nick, '일반 로그인', true);
+        completeLogin({ id: matchedUser.id, nick: matchedUser.nick, genres: matchedUser.genres, points: matchedUser.points ?? 5000 });
+    }
+
+    function socialLogin(provider) {
+        const socialObj = { id: `${provider.toLowerCase()}_user`, nick: `${provider}_게이머`, genres: 'RPG, 로그라이크', points: 5000 };
+        addLoginLog(socialObj.id, socialObj.nick, `${provider} 소셜 로그인`, true);
+        completeLogin(socialObj);
+    }
+
+    function completeLogin(userObj) {
+        localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(userObj));
+        applySessionUI(userObj);
+        showToast(`${userObj.nick}님 환영합니다!`);
+        switchTab('shop');
+    }
+
+    function applySessionUI(userObj) {
+        document.getElementById('nav-login').style.display = 'none';
+        document.getElementById('nav-signup').style.display = 'none';
+        document.getElementById('nav-mypage').style.display = 'inline-block';
+        document.getElementById('btn-rec-filter').style.display = 'inline-block';
+        const status = document.getElementById('user-status');
+        status.style.display = 'flex';
+        document.getElementById('welcome-msg').textContent = `👾 ${userObj.nick}님`;
+    }
+
+    function logout() {
+        localStorage.removeItem(STORAGE_SESSION_KEY);
+        document.getElementById('nav-login').style.display = 'inline-block';
+        document.getElementById('nav-signup').style.display = 'inline-block';
+        document.getElementById('nav-mypage').style.display = 'none';
+        document.getElementById('btn-rec-filter').style.display = 'none';
+        document.getElementById('user-status').style.display = 'none';
+        showToast('로그아웃 되었습니다.');
+        switchTab('shop');
+    }
+
+    const existingSession = getCurrentSession();
+    if (existingSession) applySessionUI(existingSession);
+    updateBadge();
+    renderShop();
+    renderCart();
+</script>
+</body>
+</html>
